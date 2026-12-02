@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1f6b4a">
+<title>Daddy Chameleon</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, friendly party game, a toy box at a sleepover
+   IDEA: a painted wooden board-game box: the menu is the lid, the game the board
+   PICTURE: the live 3D playroom itself, full screen, with a pebble-shaped dad in a tiny moustache
+   COLOUR and TYPE: jungle green ground, cream panels, tangerine accent; Baloo 2 everywhere
+   LAYOUT: full-bleed canvas, floating HUD at edges, thumbs-reach controls at the bottom corners */
+:root{color-scheme:light dark;--g:#1f6b4a;--g2:#164d36;--cream:#fff6e4;--ink:#1d2a22;--or:#ff8a1f;--red:#e5484d;--sky:#7cc6ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--g2);font:16px/1.4 "Baloo 2",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none;z-index:5}
+.pill{background:rgba(255,246,228,.94);border-radius:999px;padding:4px 14px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.25);pointer-events:auto;white-space:nowrap}
+.pill.role-seeker{background:var(--red);color:#fff}.pill.role-hider{background:var(--sky)}
+#timer{font-size:22px;min-width:64px;text-align:center}
+.btn{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:16px;padding:10px 18px;min-height:46px;background:var(--or);color:#2a1300;box-shadow:0 4px 0 #b65800;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b65800}
+.btn.alt{background:var(--cream);box-shadow:0 4px 0 #c9b98f}
+.btn.dark{background:var(--g);color:#fff;box-shadow:0 4px 0 #0c2d1f}
+.btn:disabled{opacity:.45}
+.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ctrl{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:flex-end;z-index:5}
+#joy{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5);display:none;z-index:4;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,246,228,.9)}
+#hint{position:fixed;left:12px;bottom:max(14px,env(safe-area-inset-bottom));color:#fff;font-weight:600;font-size:14px;max-width:46vw;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
+#camo{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 46px);z-index:5;display:none;width:min(260px,60vw)}
+#camo .bar{height:12px;border-radius:8px;background:rgba(0,0,0,.35);overflow:hidden}
+#camo .fill{height:100%;width:0;background:linear-gradient(90deg,#e5484d,#ffc53d,#46c26b);transition:width .4s}
+#camo .lab{color:#fff;font-weight:700;font-size:13px;text-align:center;text-shadow:0 1px 3px #000}
+#paint{position:fixed;left:0;right:0;bottom:0;background:rgba(255,246,228,.97);border-radius:22px 22px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom));display:none;z-index:6;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
+#paint .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.2);cursor:pointer;flex:none}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+#cur{width:46px;height:46px}
+.tool{font:inherit;font-weight:700;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:6px 10px;min-height:44px;cursor:pointer}
+.tool.on{background:var(--ink);color:#fff}
+#paint label{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+input[type=range]{width:110px;accent-color:var(--or)}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:10;padding:16px;background:radial-gradient(circle at 30% 20%,#2e8a5f,#123d2b 70%)}
+.ov.see{background:rgba(10,30,20,.55)}
+.card{background:var(--cream);border-radius:28px;padding:22px;width:min(420px,100%);box-shadow:0 8px 0 #c9b98f,0 20px 40px rgba(0,0,0,.4);max-height:92vh;overflow:auto}
+h1{font-size:44px;line-height:1.02;margin:0 0 4px;color:var(--g);font-weight:800;text-wrap:balance}
+h2{font-size:28px;line-height:1.05;margin:0 0 8px;color:var(--g)}
+.sub{margin:0 0 14px;color:#4b5a50}
+.logo{display:block;margin:0 auto 6px;width:150px;height:110px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-weight:700;font-size:14px}
+input[type=text]{font:inherit;font-size:18px;font-weight:700;padding:10px 14px;border-radius:14px;border:3px solid #d9c9a3;background:#fff;color:var(--ink);text-transform:none}
+#code{text-transform:uppercase;letter-spacing:.2em;text-align:center}
+.stack2{display:flex;flex-direction:column;gap:10px}
+.or{display:flex;gap:8px}.or>*{flex:1}
+.players{list-style:none;padding:0;margin:8px 0 14px;display:flex;flex-direction:column;gap:6px}
+.players li{background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;display:flex;justify-content:space-between}
+.players small{color:#6a786f;font-weight:600}
+.bigcode{font-size:40px;font-weight:800;letter-spacing:.18em;color:var(--or);text-align:center;margin:2px 0}
+.note{font-size:13px;color:#5d6b62;margin:8px 0 0}
+#blind{background:#0b1a12;color:#fff;text-align:center;flex-direction:column}
+#blind .n{font-size:84px;font-weight:800;color:var(--or);line-height:1}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(29,42,34,.92);color:#fff;font-weight:800;font-size:20px;padding:10px 20px;border-radius:16px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+.lang{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
+.lang button{font:inherit;font-weight:800;border:2px solid var(--g);background:#fff;color:var(--g);border-radius:999px;padding:4px 14px;min-height:40px;cursor:pointer}
+.lang button.on{background:var(--g);color:#fff}
+.credit{margin:14px 0 0;text-align:center;font-weight:700;font-size:14px;color:var(--g)}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;z-index:30;background:var(--g2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="load" data-i18n="loading">Loading Daddy Chameleon…</div>
+<canvas id="cv"></canvas>
+
+<div class="hud">
+  <span class="pill" id="phase">Practice</span>
+  <span class="pill" id="timer">–</span>
+  <span class="pill" id="role">Hider</span>
+</div>
+<div id="camo"><div class="bar"><div class="fill" id="camofill"></div></div><div class="lab" id="camolab"></div></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="hint"></div>
+<div id="ctrl">
+  <button class="btn alt" id="bMenu">☰</button>
+  <button class="btn" id="bPaint" data-i18n="paintBtn">🎨 Paint</button>
+</div>
+
+<div id="paint">
+  <div class="row">
+    <div class="sw on" id="cur" title="Current colour"></div>
+    <button class="tool" id="tDrop" data-i18n="pick">💧 Pick from world</button>
+    <button class="tool" id="tFill" data-i18n="fill">Fill all</button>
+    <button class="tool" id="tUndo" data-i18n="undo">Undo</button>
+    <button class="btn dark" id="tDone" style="margin-left:auto" data-i18n="done">Done</button>
+  </div>
+  <div class="row" id="pal"></div>
+  <div class="row">
+    <label><span data-i18n="brush">Brush</span> <input type="range" id="brush" min="0" max="3" value="1"></label>
+    <label><span data-i18n="squash">Squash</span> <input type="range" id="squash" min="45" max="120" value="100"></label>
+  </div>
+  <div class="note" style="margin:0" data-i18n="paintNote"></div>
+</div>
+
+<!-- Main menu -->
+<div class="ov" id="ovMenu">
+  <div class="card">
+    <svg class="logo" viewBox="0 0 150 110" aria-hidden="true">
+      <ellipse cx="75" cy="102" rx="44" ry="6" fill="#0003"/>
+      <path d="M75 12c26 0 40 22 40 50 0 24-14 38-40 38S35 86 35 62c0-28 14-50 40-50z" fill="#fff6e4" stroke="#1d2a22" stroke-width="4"/>
+      <path d="M44 70c8 6 18 9 31 9s23-3 31-9c0 12-12 25-31 25S44 82 44 70z" fill="#46c26b"/>
+      <path d="M41 50c10-4 20-5 34-5s24 1 34 5" stroke="#ff8a1f" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="62" cy="36" r="5" fill="#1d2a22"/><circle cx="88" cy="36" r="5" fill="#1d2a22"/>
+      <path d="M60 50c6-4 10-4 15 0 5-4 9-4 15 0" stroke="#1d2a22" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="52" y="6" width="46" height="8" rx="4" fill="#1d2a22"/><rect x="60" y="-6" width="30" height="14" rx="5" fill="#1d2a22"/>
+    </svg>
+    <div class="lang" role="group" aria-label="Language"><button id="lEn" type="button">English</button><button id="lFi" type="button">Suomi</button></div>
+    <h1>Daddy Chameleon</h1>
+    <p class="sub" data-i18n="tagline"></p>
+    <label class="field"><span data-i18n="nickname">Your nickname</span><input type="text" id="nick" maxlength="14" placeholder="Big Dad"></label>
+    <div class="stack2">
+      <button class="btn" id="bCreate" data-i18n="create">Create game &amp; invite</button>
+      <div class="or"><input type="text" id="code" maxlength="4" placeholder="CODE" aria-label="Game code"><button class="btn dark" id="bJoin" data-i18n="join">Join</button></div>
+      <button class="btn alt" id="bSolo" data-i18n="solo">Practice alone</button>
+    </div>
+    <p class="note" id="mpNote"></p>
+    <p class="credit" data-i18n="credit">Game made by Korpi Creations-Finhenkka</p>
+  </div>
+</div>
+
+<!-- Lobby -->
+<div class="ov see" id="ovLobby">
+  <div class="card">
+    <h2 data-i18n="lobby">Game lobby</h2>
+    <div class="note" style="margin:0" data-i18n="gameCode">Game code</div>
+    <div class="bigcode" id="lobCode">----</div>
+    <button class="btn alt" id="bCopy" style="width:100%" data-i18n="copyInvite">Copy invite message</button>
+    <p class="note" id="lobHelp"></p>
+    <ul class="players" id="plist"></ul>
+    <div id="hostOpts">
+      <label class="field"><span data-i18n="hideTime">Hiding time</span> <span><input type="range" id="optHide" min="30" max="120" step="15" value="60"> <b id="optHideV">60 s</b></span></label>
+      <label class="field"><span data-i18n="seekTime">Seeking time</span> <span><input type="range" id="optSeek" min="60" max="300" step="30" value="150"> <b id="optSeekV">150 s</b></span></label>
+      <button class="btn" id="bStart" style="width:100%">Start round</button>
+    </div>
+    <p class="note" id="waitHost" data-i18n="waitHost">Waiting for the host to start…</p>
+    <div class="or" style="margin-top:10px"><button class="btn alt" id="bWalk" data-i18n="walk">Walk around</button><button class="btn alt" id="bLeave" data-i18n="leave">Leave</button></div>
+  </div>
+</div>
+
+<!-- Results -->
+<div class="ov see" id="ovEnd">
+  <div class="card" style="text-align:center">
+    <h2 id="endTitle">Round over</h2>
+    <p class="sub" id="endSub"></p>
+    <ul class="players" id="endList"></ul>
+    <button class="btn" id="bAgain" style="width:100%">Back to lobby</button>
+  </div>
+</div>
+
+<div class="ov" id="blind"><div style="font-size:22px;font-weight:800" data-i18n="youSeeker">You are a SEEKER</div><div class="n" id="blindN">60</div><div data-i18n="noPeek">Hiders are painting themselves… no peeking!</div></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+window.addEventListener('error', e => { const l = $('load'); l.style.display = 'flex'; l.style.fontSize = '15px'; l.style.padding = '20px'; l.textContent = 'Error: ' + (e.message || e) ; });
+if (!window.THREE) { $('load').textContent = 'Could not load the 3D engine / 3D-moottoria ei voitu ladata. Check your connection and reload.'; throw new Error('no three'); }
+
+/* ---------------- helpers ---------------- */
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const hex = n => '#' + n.toString(16).padStart(6, '0');
+let toastT;
+function toast(msg, ms = 1600){ const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, ms); }
+
+/* ---------------- languages ---------------- */
+const I18N = {
+ en: { loading:'Loading Daddy Chameleon…', paintBtn:'🎨 Paint', pick:'💧 Pick from world', fill:'Fill all', undo:'Undo', done:'Done', brush:'Brush', squash:'Squash',
+  paintNote:'Drag on Daddy to paint · drag elsewhere to turn · tap 💧 then tap the world to copy a colour',
+  tagline:'Paint yourself to match the room. Seekers have to spot you before the clock runs out.', nickname:'Your nickname', nickPh:'Big Dad', codePh:'CODE',
+  create:'Create game & invite', join:'Join', solo:'Practice alone', credit:'Game made by Korpi Creations-Finhenkka',
+  mpRoom:'Online play is ready. Create a game and send the code to friends.', mpPeer:'Everyone opens this same web address and joins with the code.', mpNone:'Online play isn’t available here. Practice mode works anywhere.',
+  lobby:'Game lobby', gameCode:'Game code', copyInvite:'Copy invite', lobHelpPeer:'Others open this same web address on their phone and type the code (or open the invite link).',
+  lobHelpRoom:'Friends open this same Daddy Chameleon link and type the code. In Claude, Share → Copy link includes the code.',
+  hideTime:'Hiding time', seekTime:'Seeking time', start:'Start round ({n} players)', need2:'Need at least 2 players', waitHost:'Waiting for the host to start…', walk:'Walk around', leave:'Leave',
+  host:'host', you:'(you)', youSeeker:'You are a SEEKER', noPeek:'Hiders are painting themselves… no peeking!',
+  win:'You win! 🏆', lose:'You lose 😅', seekersWon:'The seekers found every Daddy.', hidersWon:'Some Daddies stayed hidden until the end.', backLobby:'Back to lobby', backLobbyWait:'Back to lobby (host decides)',
+  stSeeker:'seeker', stFound:'found', stHidden:'stayed hidden ✨',
+  ph_solo:'Practice', ph_lobby:'Lobby', ph_hide:'Hiding', ph_seek:'Seeking', ph_end:'Round over', hiddenN:'{n} hidden',
+  rSeeker:'Seeker 👀', rFound:'Found 👻', rHider:'Hider 🎨',
+  hSeek:'Move with the left side · tap a hidden Daddy to catch them', hFreeze:'Stay still! You can look around with the right side', hCaught:'You were found, so you can watch the rest', hBase:'Left side: move · Right side: look · 🎨 to paint',
+  camo:'Camouflage', c4:'nearly invisible', c3:'pretty sneaky', c2:'a bit obvious', c1:'very obvious',
+  tCopied:'Colour copied 💧', tDrop:'Tap anything to copy its colour', tSeekNoPaint:'Seekers can’t paint', tPaintOver:'Painting is over — stay still!', tEyes:'Eyes need a second…',
+  tFound:'Found {n}! 🎯', tNothing:'Nothing there… just furniture', tHide:'HIDE! Paint yourself to match the room 🎨', tGo:'GO! Tap on hidden Daddies 👀', tFreeze:'Freeze! Seekers are coming…',
+  tConnecting:'Connecting…', tNoJoin:'Could not join that game', tNoGame:'No game with that code. Check the code and that the host is still in the lobby.', tHostLeft:'The host left the game',
+  tInvite:'Invite copied, paste it to the others', tCopyBlocked:'Copy blocked, just tell them the code: {c}', tType4:'Type the 4-letter game code', tPractice:'Paint yourself to match something, then check your camouflage meter',
+  tOffline:'Online play isn’t available here. Starting practice.', tLost:'Connection lost', invite:'Play Daddy Chameleon with me! Code: {c}', defNick:'Daddy', aDaddy:'a Daddy' },
+ fi: { loading:'Ladataan Daddy Chameleonia…', paintBtn:'🎨 Maalaa', pick:'💧 Poimi väri', fill:'Täytä kaikki', undo:'Kumoa', done:'Valmis', brush:'Sivellin', squash:'Litistä',
+  paintNote:'Vedä isin päällä maalataksesi · vedä muualla kääntääksesi · napauta 💧 ja sitten jotain kohtaa kopioidaksesi värin',
+  tagline:'Maalaa itsesi huoneen näköiseksi. Etsijöiden pitää bongata sinut ennen kuin aika loppuu.', nickname:'Nimimerkkisi', nickPh:'Iso-Isi', codePh:'KOODI',
+  create:'Luo peli ja kutsu', join:'Liity', solo:'Harjoittele yksin', credit:'Pelin on tehnyt Korpi Creations-Finhenkka',
+  mpRoom:'Nettipeli on valmis. Luo peli ja lähetä koodi kavereille.', mpPeer:'Kaikki avaavat tämän saman nettiosoitteen ja liittyvät koodilla.', mpNone:'Nettipeli ei toimi täällä. Harjoittelu toimii aina.',
+  lobby:'Peliaula', gameCode:'Pelikoodi', copyInvite:'Kopioi kutsu', lobHelpPeer:'Muut avaavat saman nettiosoitteen puhelimellaan ja kirjoittavat koodin (tai avaavat kutsulinkin).',
+  lobHelpRoom:'Kaverit avaavat saman Daddy Chameleon -linkin ja kirjoittavat koodin. Claudessa Jaa → Kopioi linkki sisältää koodin.',
+  hideTime:'Piiloutumisaika', seekTime:'Etsintäaika', start:'Aloita kierros ({n} pelaajaa)', need2:'Tarvitaan vähintään 2 pelaajaa', waitHost:'Odotetaan, että pelin luoja aloittaa…', walk:'Kävele', leave:'Poistu',
+  host:'luoja', you:'(sinä)', youSeeker:'Olet ETSIJÄ', noPeek:'Piiloutujat maalaavat itseään… ei saa kurkkia!',
+  win:'Voitit! 🏆', lose:'Hävisit 😅', seekersWon:'Etsijät löysivät kaikki isit.', hidersWon:'Osa isistä pysyi piilossa loppuun asti.', backLobby:'Takaisin aulaan', backLobbyWait:'Takaisin aulaan (luoja päättää)',
+  stSeeker:'etsijä', stFound:'löydetty', stHidden:'pysyi piilossa ✨',
+  ph_solo:'Harjoitus', ph_lobby:'Aula', ph_hide:'Piiloutuminen', ph_seek:'Etsintä', ph_end:'Kierros ohi', hiddenN:'{n} piilossa',
+  rSeeker:'Etsijä 👀', rFound:'Löydetty 👻', rHider:'Piiloutuja 🎨',
+  hSeek:'Liiku vasemmalla puolella · napauta piiloutunutta isiä napataksesi hänet', hFreeze:'Pysy paikallasi! Voit katsella ympärillesi oikealla puolella', hCaught:'Sinut löydettiin, voit katsoa loppuun', hBase:'Vasen puoli: liiku · Oikea puoli: katso · 🎨 maalaa',
+  camo:'Naamiointi', c4:'lähes näkymätön', c3:'aika ovela', c2:'vähän näkyvä', c1:'tosi näkyvä',
+  tCopied:'Väri kopioitu 💧', tDrop:'Napauta mitä tahansa kopioidaksesi sen värin', tSeekNoPaint:'Etsijät eivät voi maalata', tPaintOver:'Maalausaika on ohi — pysy paikallasi!', tEyes:'Silmät tarvitsevat hetken…',
+  tFound:'Löysit: {n}! 🎯', tNothing:'Ei mitään… pelkkiä huonekaluja', tHide:'PIILOUDU! Maalaa itsesi huoneen näköiseksi 🎨', tGo:'NYT! Napauta piiloutuneita isejä 👀', tFreeze:'Jähmety! Etsijät tulevat…',
+  tConnecting:'Yhdistetään…', tNoJoin:'Peliin ei voitu liittyä', tNoGame:'Tällä koodilla ei löytynyt peliä. Tarkista koodi ja että luoja on vielä aulassa.', tHostLeft:'Pelin luoja poistui pelistä',
+  tInvite:'Kutsu kopioitu, liitä se muille', tCopyBlocked:'Kopiointi estetty, kerro koodi: {c}', tType4:'Kirjoita 4-merkkinen pelikoodi', tPractice:'Maalaa itsesi jonkin näköiseksi ja katso naamiomittaria',
+  tOffline:'Nettipeli ei toimi täällä. Aloitetaan harjoitus.', tLost:'Yhteys katkesi', invite:'Pelataan Daddy Chameleonia! Koodi: {c}', defNick:'Isi', aDaddy:'isi' }
+};
+let LANG = (() => { const s = store.get('lang'); if (s === 'fi' || s === 'en') return s; return /^fi\b/i.test(navigator.language || '') ? 'fi' : 'en'; })();
+function t(k, v){ let s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; if (v) for (const n in v) s = s.split('{' + n + '}').join(String(v[n])); return s; }
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  $('nick').placeholder = t('nickPh'); $('code').placeholder = t('codePh');
+  $('lEn').classList.toggle('on', LANG === 'en'); $('lFi').classList.toggle('on', LANG === 'fi');
+  if (typeof mpNote === 'function') mpNote();
+  if (typeof hud === 'function') hud();
+  if (typeof renderLobby === 'function') renderLobby();
+}
+
+const cid = Math.random().toString(36).slice(2, 10);
+let joinedAt = Date.now();
+
+/* ---------------- renderer & scene ---------------- */
+const cv = $('cv');
+const mobile = matchMedia('(pointer:coarse)').matches;
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'low-power' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfe6ff);
+scene.fog = new THREE.Fog(0xbfe6ff, 30, 70);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 200);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(12, 20, 8); scene.add(sun);
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+/* ---------------- world (same on every phone: fixed seed) ---------------- */
+const PAL = [0xe5484d,0xff8a1f,0xffc53d,0x46c26b,0x1f6b4a,0x3e9bd6,0x7cc6ff,0x8e5bd6,0xf4a3c0,0x8a5a3c,0xd8c7a0,0xffffff,0x2b2b2b,0x7a8a80];
+const rnd = mulberry(20261202);
+const pick = a => a[Math.floor(rnd() * a.length)];
+const solids = []; // {x,z,hw,hd}
+const worldMeshes = [];
+const ARENA = 22;
+function patTex(kind, a, b){
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  x.fillStyle = hex(a); x.fillRect(0,0,64,64); x.fillStyle = hex(b);
+  if (kind === 0) for (let i=0;i<64;i+=16) x.fillRect(0,i,64,8);
+  else if (kind === 1) for (let i=0;i<64;i+=16) for (let j=0;j<64;j+=16) { x.beginPath(); x.arc(i+8,j+8,4,0,7); x.fill(); }
+  else if (kind === 2) { for (let i=0;i<64;i+=32) for (let j=0;j<64;j+=32) { x.fillRect(i,j,16,16); x.fillRect(i+16,j+16,16,16); } }
+  else if (kind === 3) { x.lineWidth = 6; x.strokeStyle = hex(b); for (let i=-64;i<128;i+=20){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+64,64); x.stroke(); } }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; return t;
+}
+function addMesh(geo, mat, x, y, z, solid){
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m); worldMeshes.push(m);
+  if (solid) solids.push({ x, z, hw: solid[0], hd: solid[1] });
+  return m;
+}
+// floor: big tiles
+{ const ft = patTex(2, 0xd8c7a0, 0xc4ae82); ft.repeat.set(12, 12);
+  addMesh(new THREE.PlaneGeometry(ARENA*2, ARENA*2), new THREE.MeshLambertMaterial({ map: ft }), 0, 0, 0).rotation.x = -Math.PI/2;
+  // rugs
+  for (let i=0;i<6;i++){ const t = patTex(Math.floor(rnd()*4), pick(PAL), pick(PAL)); t.repeat.set(3,3);
+    const w = 4+rnd()*5, d = 4+rnd()*5; const r = addMesh(new THREE.PlaneGeometry(w,d), new THREE.MeshLambertMaterial({ map: t }), (rnd()-.5)*30, 0.01+i*0.002, (rnd()-.5)*30); r.rotation.x = -Math.PI/2; }
+}
+// walls: four sides, painted in bands
+const wallCols = [[0x3e9bd6,0xffffff],[0xf4a3c0,0xe5484d],[0x46c26b,0xffc53d],[0x8e5bd6,0x7cc6ff]];
+for (let s=0;s<4;s++){
+  const t = patTex(s%2?0:3, wallCols[s][0], wallCols[s][1]); t.repeat.set(10, 2);
+  const geo = new THREE.BoxGeometry(ARENA*2, 6, 0.6), mat = new THREE.MeshLambertMaterial({ map: t });
+  const m = addMesh(geo, mat, 0, 3, 0); const a = s * Math.PI/2; m.rotation.y = a;
+  m.position.set(Math.sin(a) * ARENA, 3, Math.cos(a) * ARENA);
+}
+// props
+const boxGeo = new THREE.BoxGeometry(1,1,1), cylGeo = new THREE.CylinderGeometry(0.5,0.5,1,16), coneGeo = new THREE.ConeGeometry(0.9,1.6,10), ballGeo = new THREE.SphereGeometry(0.5,16,12);
+function farFromCenter(x,z){ return Math.hypot(x,z) > 3; }
+for (let i=0;i<46;i++){
+  const x = (rnd()-.5)*(ARENA*2-5), z = (rnd()-.5)*(ARENA*2-5); if (!farFromCenter(x,z)) continue;
+  const kind = rnd();
+  const mat = new THREE.MeshLambertMaterial({ map: patTex(Math.floor(rnd()*4), pick(PAL), pick(PAL)) });
+  if (kind < 0.45){ // crate / block
+    const w = 1+rnd()*2.6, h = 0.6+rnd()*2.2, d = 1+rnd()*2.6;
+    const m = addMesh(boxGeo, mat, x, h/2, z, [w/2, d/2]); m.scale.set(w,h,d);
+  } else if (kind < 0.7){ // barrel
+    const r = 0.5+rnd()*0.6, h = 0.9+rnd()*1.4; const m = addMesh(cylGeo, mat, x, h/2, z, [r, r]); m.scale.set(r*2, h, r*2);
+  } else if (kind < 0.85){ // potted plant
+    addMesh(cylGeo, new THREE.MeshLambertMaterial({ color: pick([0x8a5a3c,0xe5484d,0xffffff]) }), x, 0.35, z, [0.45,0.45]).scale.set(0.9,0.7,0.9);
+    addMesh(coneGeo, new THREE.MeshLambertMaterial({ color: pick([0x46c26b,0x1f6b4a,0x2f8f4f]) }), x, 1.5, z);
+  } else { // big ball
+    const r = 0.6+rnd()*0.8; addMesh(ballGeo, mat, x, r, z, [r*0.8, r*0.8]).scale.setScalar(r*2);
+  }
+}
+// sofa + shelves near walls for cosy hiding
+for (let i=0;i<8;i++){
+  const side = i%4, a = side*Math.PI/2, off = (rnd()-.5)*28, inX = Math.sin(a)*(ARENA-1.4), inZ = Math.cos(a)*(ARENA-1.4);
+  const x = inX + Math.cos(a)*off, z = inZ - Math.sin(a)*off;
+  const w = 3+rnd()*3, h = 1.2+rnd()*2.4;
+  const m = addMesh(boxGeo, new THREE.MeshLambertMaterial({ map: patTex(Math.floor(rnd()*4), pick(PAL), pick(PAL)) }), x, h/2, z);
+  m.rotation.y = a; m.scale.set(w, h, 1.2);
+  const horiz = side % 2 === 0; solids.push({ x, z, hw: horiz ? w/2 : 0.6, hd: horiz ? 0.6 : w/2 });
+}
+
+/* ---------------- Daddy (player) model ---------------- */
+const GRID = 16;
+const profile = [[0,0],[0.3,0.02],[0.45,0.12],[0.52,0.36],[0.5,0.66],[0.42,0.94],[0.27,1.12],[0.0,1.2]].map(p => new THREE.Vector2(p[0], p[1]));
+const bodyGeo = new THREE.LatheGeometry(profile, 24);
+const hatGeo = new THREE.CylinderGeometry(0.28, 0.32, 0.22, 16), brimGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.04, 20);
+function whitePaint(){ return new Array(GRID*GRID).fill(0xffffff); }
+function makeDaddy(isSeeker){
+  const g = new THREE.Group();
+  const c = document.createElement('canvas'); c.width = c.height = GRID; const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
+  const body = new THREE.Mesh(bodyGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  g.add(body);
+  const hatMat = new THREE.MeshBasicMaterial({ color: 0xe5484d });
+  const hat = new THREE.Mesh(hatGeo, hatMat), brim = new THREE.Mesh(brimGeo, hatMat);
+  hat.position.y = 1.28; brim.position.y = 1.18; hat.visible = brim.visible = isSeeker;
+  g.add(hat, brim);
+  scene.add(g);
+  const d = { g, body, hat, brim, c, ctx, tex, paint: whitePaint(), squash: 1, seeker: isSeeker, tp: new THREE.Vector3(), ty: 0 };
+  drawPaint(d); body.userData.daddy = d;
+  return d;
+}
+function drawPaint(d){ for (let i=0;i<GRID*GRID;i++){ d.ctx.fillStyle = hex(d.paint[i]); d.ctx.fillRect(i%GRID, Math.floor(i/GRID), 1, 1); } d.tex.needsUpdate = true; }
+function setSeekerLook(d, on){ d.seeker = on; d.hat.visible = d.brim.visible = on; }
+function encPaint(p){ return p.map(v => v.toString(16).padStart(6,'0')).join(''); }
+function decPaint(s){ if (typeof s !== 'string' || s.length !== GRID*GRID*6 || /[^0-9a-f]/i.test(s)) return null; const o = []; for (let i=0;i<GRID*GRID;i++) o.push(parseInt(s.substr(i*6,6),16)); return o; }
+
+/* ---------------- local state ---------------- */
+const me = makeDaddy(false);
+const st = { yaw: 0, pitch: 0.35, mode: 'menu', painting: false, dropper: false, color: 0x46c26b, brush: 1, undo: [], claims: [], lastSpot: 0, camo: 0 };
+let G = { ph: 'solo', t: 0, seek: [], caught: [], rnd: 0, ht: 60, sk: 150, win: '' };
+let myRole = 'hider';
+function spawn(){
+  const a = Math.random()*Math.PI*2, r = myRole === 'seeker' ? 1 : 6 + Math.random()*10;
+  me.g.position.set(Math.cos(a)*r, 0, Math.sin(a)*r); st.yaw = Math.random()*6.28;
+}
+spawn();
+
+/* ---------------- collision ---------------- */
+function collide(p){
+  const R = 0.45, lim = ARENA - 0.8;
+  p.x = clamp(p.x, -lim, lim); p.z = clamp(p.z, -lim, lim);
+  for (const s of solids){
+    const cx = clamp(p.x, s.x - s.hw, s.x + s.hw), cz = clamp(p.z, s.z - s.hd, s.z + s.hd);
+    const dx = p.x - cx, dz = p.z - cz, d2 = dx*dx + dz*dz;
+    if (d2 < R*R){ if (d2 > 1e-6){ const d = Math.sqrt(d2); p.x = cx + dx/d*R; p.z = cz + dz/d*R; } else { p.x += R; } }
+  }
+}
+
+/* ---------------- painting UI ---------------- */
+const palEl = $('pal');
+palEl.innerHTML = PAL.map(c => `<div class="sw" data-c="${c}" style="background:${hex(c)}"></div>`).join('');
+function setColor(c){ st.color = c; $('cur').style.background = hex(c); palEl.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', +s.dataset.c === c)); }
+setColor(st.color);
+palEl.addEventListener('click', e => { const s = e.target.closest('.sw'); if (s) { setColor(+s.dataset.c); dropper(false); } });
+function dropper(on){ st.dropper = on; $('tDrop').classList.toggle('on', on); if (on) toast(t('tDrop'), 1200); }
+$('tDrop').onclick = () => dropper(!st.dropper);
+$('brush').oninput = e => st.brush = +e.target.value;
+$('squash').oninput = e => { me.squash = +e.target.value / 100; dirty = true; };
+function pushUndo(){ st.undo.push(me.paint.slice()); if (st.undo.length > 30) st.undo.shift(); }
+$('tUndo').onclick = () => { const p = st.undo.pop(); if (p){ me.paint = p; drawPaint(me); dirty = true; } };
+$('tFill').onclick = () => { pushUndo(); me.paint.fill(st.color); drawPaint(me); dirty = true; };
+$('tDone').onclick = () => setPainting(false);
+function canPaint(){ return myRole === 'hider' && !isCaught() && (G.ph === 'solo' || G.ph === 'lobby' || G.ph === 'hide'); }
+function setPainting(on){
+  if (on && !canPaint()) { toast(myRole === 'seeker' ? t('tSeekNoPaint') : t('tPaintOver')); return; }
+  st.painting = on; $('paint').style.display = on ? 'block' : 'none'; $('ctrl').style.display = on ? 'none' : 'flex'; if (!on) dropper(false);
+}
+$('bPaint').onclick = () => setPainting(!st.painting);
+function paintAt(uv){
+  const cx = Math.floor(uv.x * GRID) % GRID, cy = GRID - 1 - clamp(Math.floor(uv.y * GRID), 0, GRID-1), r = st.brush;
+  let changed = false;
+  for (let dy=-r; dy<=r; dy++) for (let dx=-r; dx<=r; dx++){
+    if (dx*dx + dy*dy > r*r + 0.5) continue;
+    const y = cy + dy; if (y < 0 || y >= GRID) continue;
+    const x = ((cx + dx) % GRID + GRID) % GRID, i = y*GRID + x;
+    if (me.paint[i] !== st.color){ me.paint[i] = st.color; changed = true; }
+  }
+  if (changed){ drawPaint(me); dirty = true; }
+}
+
+/* ---------------- input ---------------- */
+const keys = {}; addEventListener('keydown', e => keys[e.key.toLowerCase()] = true); addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+const look = new Map(); // pointerId -> {x,y,sx,sy,t,paint}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let pendingSample = null;
+function rayAt(x, y){ ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); }
+cv.addEventListener('pointerdown', e => {
+  if (st.mode !== 'play') return;
+  cv.setPointerCapture(e.pointerId);
+  if (st.painting){
+    if (st.dropper){ renderer.render(scene, camera); const c = readPx(e.clientX, e.clientY); setColor((c[0] << 16) | (c[1] << 8) | c[2]); toast(t('tCopied'), 900); dropper(false); return; }
+    rayAt(e.clientX, e.clientY); const h = ray.intersectObject(me.body)[0];
+    if (h){ pushUndo(); paintAt(h.uv); look.set(e.pointerId, { x: e.clientX, y: e.clientY, paint: true }); return; }
+    look.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }); return;
+  }
+  if (e.clientX < innerWidth * 0.45 && joy.id === null){
+    joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
+    const j = $('joy'); j.style.display = 'block'; j.style.left = (e.clientX - 60) + 'px'; j.style.top = (e.clientY - 60) + 'px'; $('knob').style.transform = '';
+  } else look.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId === joy.id){
+    let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), m = 50;
+    if (d > m){ dx = dx/d*m; dy = dy/d*m; } joy.x = dx/m; joy.y = dy/m; $('knob').style.transform = `translate(${dx}px,${dy}px)`; return;
+  }
+  const l = look.get(e.pointerId); if (!l) return;
+  if (l.paint){
+    const steps = Math.max(1, Math.ceil(Math.hypot(e.clientX - l.x, e.clientY - l.y) / 6));
+    for (let i = 1; i <= steps; i++){ rayAt(l.x + (e.clientX - l.x) * i / steps, l.y + (e.clientY - l.y) * i / steps); const h = ray.intersectObject(me.body)[0]; if (h) paintAt(h.uv); }
+    l.x = e.clientX; l.y = e.clientY; return;
+  }
+  st.yaw -= (e.clientX - l.x) * 0.006; st.pitch = clamp(st.pitch + (e.clientY - l.y) * 0.004, -0.2, 1.2);
+  l.x = e.clientX; l.y = e.clientY;
+});
+function endPtr(e){
+  if (e.pointerId === joy.id){ joy.id = null; joy.x = joy.y = 0; $('joy').style.display = 'none'; return; }
+  const l = look.get(e.pointerId); look.delete(e.pointerId); if (!l || l.paint) return;
+  const tap = Math.hypot(e.clientX - l.sx, e.clientY - l.sy) < 10 && performance.now() - l.t < 350;
+  if (tap && !st.painting) trySpot(e.clientX, e.clientY);
+}
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+
+/* ---------------- seeking ---------------- */
+function isCaught(id = cid){ return G.caught.includes(id); }
+function trySpot(x, y){
+  if (myRole !== 'seeker' || G.ph !== 'seek') return;
+  const now = performance.now(); if (now - st.lastSpot < 1500){ toast(t('tEyes'), 700); return; }
+  st.lastSpot = now; rayAt(x, y);
+  const targets = worldMeshes.concat([...peers.values()].map(p => p.d.body));
+  const h = ray.intersectObjects(targets)[0];
+  const d = h && h.object.userData.daddy;
+  if (d && d.id && !d.seeker && !isCaught(d.id) && d.g.position.distanceTo(me.g.position) < 18){
+    if (!st.claims.includes(d.id)) st.claims.push(d.id);
+    dirty = true; toast(t('tFound', { n: d.name || t('aDaddy') }));
+  } else toast(t('tNothing'), 900);
+}
+
+/* ---------------- multiplayer (room) ---------------- */
+let roomNS = null, game = null, code = '', transport = 'none';
+const peers = new Map(); // cid -> {d, pres, name}
+let dirty = true, lastSend = 0, hostLastG = null;
+const nick = () => ($('nick').value.trim() || t('defNick')).slice(0, 14);
+// Inside Claude: the platform's live room. On a normal website: PeerJS (phone-to-phone, no accounts).
+(window.claude && claude.use ? claude.use('room') : Promise.resolve(null)).then(r => { roomNS = r; pickTransport(); }).catch(() => { roomNS = null; pickTransport(); });
+function pickTransport(){
+  if (roomNS){ transport = 'room'; mpNote(); return; }
+  if (window.claude){ transport = 'none'; mpNote(); return; } // inside Claude without a room: practice only
+  if (window.Peer){ transport = 'peer'; mpNote(); return; }
+  if (pickTransport.loading) return; pickTransport.loading = true;
+  const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  sc.onload = () => { transport = window.Peer ? 'peer' : 'none'; mpNote(); };
+  sc.onerror = () => { transport = 'none'; mpNote(); };
+  document.head.appendChild(sc);
+}
+function mpNote(){ $('mpNote').textContent = t(transport === 'room' ? 'mpRoom' : transport === 'peer' ? 'mpPeer' : 'mpNone'); $('lobHelp').textContent = t(transport === 'room' ? 'lobHelpRoom' : 'lobHelpPeer'); }
+
+/* PeerJS transport: the game creator's phone is the hub; it collects every player's
+   state and sends the whole list back out. Same shape as the Claude room API. */
+function peerJoin(gameCode, create){
+  return new Promise((resolve, reject) => {
+    const hubId = 'daddy-chameleon-korpi-' + gameCode.toLowerCase();
+    const peer = create ? new Peer(hubId, { debug: 0 }) : new Peer({ debug: 0 });
+    const pres = new Map(); let mine = {}, cb = () => {}, hubConn = null, done = false, dirtyB = true, timer = null;
+    const conns = new Set();
+    const api = {
+      fixedHost: create ? cid : null,
+      presence(o){ mine = Object.assign({}, mine, o); for (const k in mine) if (mine[k] === null) delete mine[k];
+        if (create){ pres.set(cid, mine); dirtyB = true; } else if (hubConn && hubConn.open){ try { hubConn.send({ t: 'p', p: mine }); } catch(e){} }
+        return Promise.resolve(); },
+      onPeers(f, onErr){ cb = f; api.onErr = onErr; },
+      leave(){ done = true; clearInterval(timer); try { peer.destroy(); } catch(e){} return Promise.resolve(); }
+    };
+    const deliver = list => cb({ peers: list.map(p => ({ presence: p })) });
+    const fail = err => { if (!done){ done = true; try { peer.destroy(); } catch(e){} reject(err); } };
+    if (create){
+      peer.on('open', () => {
+        resolve(api);
+        timer = setInterval(() => {
+          const list = [...pres.values()];
+          for (const c of conns) if (c.open){ try { c.send({ t: 'l', h: cid, l: list }); } catch(e){} }
+          if (dirtyB){ dirtyB = false; deliver(list); }
+        }, 150);
+      });
+      peer.on('connection', c => {
+        conns.add(c);
+        c.on('data', d => { if (d && d.t === 'p' && d.p && typeof d.p.cid === 'string' && d.p.cid.length < 20){ c._cid = d.p.cid; pres.set(d.p.cid, d.p); dirtyB = true; } });
+        const drop = () => { conns.delete(c); if (c._cid) pres.delete(c._cid); dirtyB = true; };
+        c.on('close', drop); c.on('error', drop);
+      });
+      peer.on('error', e => { if (e && e.type === 'unavailable-id') fail({ code: 'taken' }); else if (!game) fail({ code: e && e.type || 'error' }); });
+      peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
+    } else {
+      const to = setTimeout(() => fail({ code: 'nogame' }), 12000);
+      peer.on('open', () => {
+        hubConn = peer.connect(hubId, { reliable: true });
+        hubConn.on('open', () => { clearTimeout(to); done = true; resolve(api); try { hubConn.send({ t: 'p', p: mine }); } catch(e){} });
+        hubConn.on('data', d => { if (d && d.t === 'l' && Array.isArray(d.l)){ if (typeof d.h === 'string') api.fixedHost = d.h; deliver(d.l.slice(0, 16)); } });
+        hubConn.on('close', () => { if (game === api){ toast(t('tHostLeft'), 3500); leaveGame(); } });
+      });
+      peer.on('error', e => { if (e && e.type === 'peer-unavailable'){ clearTimeout(to); fail({ code: 'nogame' }); } else if (!done){ clearTimeout(to); fail({ code: e && e.type || 'error' }); } });
+    }
+  });
+}
+function presenceOf(p){ return p && (p.presence || p.state || p.data || p.value) || null; }
+function myPresence(){
+  const c = encPaint(me.paint), half = c.length / 2;
+  const o = { cid, j: joinedAt, n: nick(), x: +me.g.position.x.toFixed(2), z: +me.g.position.z.toFixed(2), y: +me.g.rotation.y.toFixed(2), s: +me.squash.toFixed(2), c1: c.slice(0, half), c2: c.slice(half), cl: st.claims.slice(0, 20) };
+  o.g = amHost() ? G : null;
+  return o;
+}
+function allIds(){ const a = [{ cid, j: joinedAt }]; for (const [id, p] of peers) a.push({ cid: id, j: p.pres.j || 0 }); return a.sort((a, b) => (a.j - b.j) || (a.cid < b.cid ? -1 : 1)); }
+function hostId(){ if (game && game.fixedHost) return game.fixedHost; return allIds()[0].cid; }
+function amHost(){ return !!game && hostId() === cid; }
+function sanitizeG(g){
+  if (!g || typeof g !== 'object') return null;
+  const ph = ['lobby','hide','seek','end'].includes(g.ph) ? g.ph : 'lobby';
+  const arr = a => Array.isArray(a) ? a.filter(v => typeof v === 'string').slice(0, 40) : [];
+  return { ph, t: clamp(+g.t || 0, 0, 999), seek: arr(g.seek), caught: arr(g.caught), rnd: +g.rnd || 0, ht: clamp(+g.ht || 60, 15, 300), sk: clamp(+g.sk || 150, 30, 600), win: g.win === 'seekers' ? 'seekers' : g.win === 'hiders' ? 'hiders' : '' };
+}
+function onPeers(change){
+  const list = change && change.peers ? change.peers : change;
+  const arr = Array.isArray(list) ? list : Object.values(list || {});
+  const seen = new Set();
+  for (const p of arr){
+    if (p && p.sameTab) continue;
+    const raw = presenceOf(p); if (!raw || typeof raw.cid !== 'string' || raw.cid === cid) continue;
+    const pr = Object.assign({}, raw, { c: (typeof raw.c1 === 'string' && typeof raw.c2 === 'string') ? raw.c1 + raw.c2 : raw.c });
+    seen.add(pr.cid);
+    let e = peers.get(pr.cid);
+    if (!e){ e = { d: makeDaddy(false), pres: {} }; e.d.id = pr.cid; e.d.g.position.set(+pr.x || 0, 0, +pr.z || 0); peers.set(pr.cid, e); }
+    e.pres = pr; e.d.name = String(pr.n || 'Daddy').slice(0, 14);
+    e.d.tp.set(clamp(+pr.x || 0, -ARENA, ARENA), 0, clamp(+pr.z || 0, -ARENA, ARENA)); e.d.ty = +pr.y || 0; e.d.squash = clamp(+pr.s || 1, 0.4, 1.3);
+    if (pr.c !== e.lastC){ const p2 = decPaint(pr.c); if (p2){ e.d.paint = p2; drawPaint(e.d); } e.lastC = pr.c; }
+  }
+  for (const [id, e] of peers) if (!seen.has(id)){ scene.remove(e.d.g); peers.delete(id); }
+  const h = hostId();
+  if (h !== cid){ const hp = peers.get(h); const g = hp && sanitizeG(hp.pres.g); if (g){ hostLastG = g; applyG(g); } }
+  renderLobby();
+}
+function send(force){
+  if (!game || !game.presence) return; const now = performance.now();
+  if ((dirty && now - lastSend > 160) || now - lastSend > 2000 || force){ try { game.presence(myPresence()).catch(err => { if (!send.warned){ send.warned = 1; toast('Sync problem: ' + (err && err.message || err), 4000); } }); } catch(e){} lastSend = now; dirty = false; }
+}
+async function enterGame(c, create){
+  if (transport === 'none'){ toast(t('tOffline'), 2600); startSolo(); return; }
+  code = c.toUpperCase(); joinedAt = Date.now();
+  toast(t('tConnecting'), 1500);
+  try { game = transport === 'room' ? await roomNS.join('daddy-' + code.toLowerCase()) : await peerJoin(code, create); }
+  catch(e){
+    game = null; const k = e && e.code;
+    if (k === 'taken') { $('bCreate').click(); return; } // code clash: pick another
+    toast(k === 'nogame' ? t('tNoGame') : t('tNoJoin') + ' (' + (k || 'error') + ')', 3800); return;
+  }
+  try { location.hash = code; } catch(e){}
+  game.onPeers(onPeers, () => toast(t('tLost'), 3000));
+  store.set('nick', nick());
+  G = { ph: 'lobby', t: 0, seek: [], caught: [], rnd: 0, ht: 60, sk: 150, win: '' }; myRole = 'hider';
+  $('lobCode').textContent = code; st.mode = 'lobby'; showOv('ovLobby'); send(true); renderLobby(); hud();
+}
+function leaveGame(){
+  if (game){ try { game.leave(); } catch(e){} }
+  game = null; for (const e of peers.values()) scene.remove(e.d.g); peers.clear(); hostLastG = null; code = ''; G = { ph: 'solo', t: 0, seek: [], caught: [], rnd: 0, ht: 60, sk: 150, win: '' }; myRole = 'hider'; setSeekerLook(me, false); setPainting(false);
+  try { history.replaceState(null, '', location.pathname); } catch(e){ try { location.hash = ''; } catch(_){} }
+  showOv('ovMenu'); st.mode = 'menu';
+}
+function renderLobby(){
+  if (!game) return;
+  const h = hostId(), list = allIds();
+  $('plist').innerHTML = '';
+  for (const p of list){
+    const li = document.createElement('li'); const n = document.createElement('span'); const tag = document.createElement('small');
+    n.textContent = p.cid === cid ? nick() + ' ' + t('you') : (peers.get(p.cid)?.d.name || t('defNick'));
+    tag.textContent = p.cid === h ? t('host') : ''; li.append(n, tag); $('plist').append(li);
+  }
+  const host = h === cid; $('hostOpts').style.display = host ? 'block' : 'none'; $('waitHost').style.display = host ? 'none' : 'block';
+  $('bStart').disabled = list.length < 2; $('bStart').textContent = list.length < 2 ? t('need2') : t('start', { n: list.length });
+}
+
+/* ---------------- round logic ---------------- */
+function applyG(g){
+  const newRound = g.rnd !== G.rnd && (g.ph === 'hide');
+  const prevPh = G.ph; G = g;
+  myRole = G.seek.includes(cid) ? 'seeker' : 'hider';
+  setSeekerLook(me, myRole === 'seeker' && G.ph !== 'lobby');
+  for (const [id, e] of peers) setSeekerLook(e.d, G.seek.includes(id) && G.ph !== 'lobby');
+  if (newRound){ me.paint = whitePaint(); drawPaint(me); me.squash = 1; $('squash').value = 100; st.claims = []; st.undo = []; spawn(); dirty = true; if (myRole === 'hider') { toast(t('tHide'), 2600); } }
+  if (G.ph !== prevPh){
+    if (G.ph === 'seek'){ setPainting(false); toast(myRole === 'seeker' ? t('tGo') : t('tFreeze'), 2400); }
+    if (G.ph === 'end') showEnd();
+    if (G.ph === 'lobby'){ st.claims = []; if (st.mode !== 'menu') { st.mode = 'lobby'; showOv('ovLobby'); } }
+    if (G.ph === 'hide' || G.ph === 'seek'){ st.mode = 'play'; showOv(null); }
+  }
+  hud();
+}
+function hostTick(){
+  if (!amHost() || G.ph === 'lobby') return;
+  const g = Object.assign({}, G, { seek: G.seek.slice(), caught: G.caught.slice() });
+  const present = new Set(allIds().map(p => p.cid));
+  g.seek = g.seek.filter(id => present.has(id));
+  const hiders = [...present].filter(id => !g.seek.includes(id));
+  if (g.ph === 'seek'){
+    const claims = new Set(g.caught);
+    const addFrom = arr => (Array.isArray(arr) ? arr : []).forEach(id => { if (typeof id === 'string' && hiders.includes(id)) claims.add(id); });
+    if (g.seek.includes(cid)) addFrom(st.claims);
+    for (const id of g.seek){ const p = peers.get(id); if (p) addFrom(p.pres.cl); }
+    g.caught = [...claims];
+  }
+  g.t = Math.max(0, g.t - 1);
+  if (g.ph === 'hide' && g.t === 0){ g.ph = 'seek'; g.t = g.sk; }
+  else if (g.ph === 'seek'){
+    if (!g.seek.length || !hiders.length || hiders.every(id => g.caught.includes(id))){ g.ph = 'end'; g.win = 'seekers'; g.t = 20; }
+    else if (g.t === 0){ g.ph = 'end'; g.win = 'hiders'; g.t = 20; }
+  } else if (g.ph === 'end' && g.t === 0){ g.ph = 'lobby'; }
+  applyG(g); dirty = true;
+}
+setInterval(hostTick, 1000);
+setInterval(() => send(false), 200); // keeps syncing even when the drawing loop is paused
+function startRound(){
+  const ids = allIds().map(p => p.cid); if (ids.length < 2) return;
+  for (let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  const nSeek = Math.max(1, Math.round(ids.length / 4));
+  applyG({ ph: 'hide', t: +$('optHide').value, seek: ids.slice(0, nSeek), caught: [], rnd: G.rnd + 1, ht: +$('optHide').value, sk: +$('optSeek').value, win: '' });
+  dirty = true; send(true);
+}
+function showEnd(){
+  setPainting(false);
+  const seekersWon = G.win === 'seekers';
+  const iWon = (myRole === 'seeker') === seekersWon;
+  $('endTitle').textContent = iWon ? t('win') : t('lose');
+  $('endSub').textContent = seekersWon ? t('seekersWon') : t('hidersWon');
+  const el = $('endList'); el.innerHTML = '';
+  for (const p of allIds()){
+    const li = document.createElement('li'); const n = document.createElement('span'); const s = document.createElement('small');
+    n.textContent = p.cid === cid ? nick() + ' ' + t('you') : (peers.get(p.cid)?.d.name || t('defNick'));
+    s.textContent = G.seek.includes(p.cid) ? t('stSeeker') : G.caught.includes(p.cid) ? t('stFound') : t('stHidden');
+    li.append(n, s); el.append(li);
+  }
+  st.mode = 'end'; showOv('ovEnd');
+  $('bAgain').textContent = amHost() ? t('backLobby') : t('backLobbyWait');
+}
+
+/* ---------------- HUD & overlays ---------------- */
+function showOv(id){ ['ovMenu','ovLobby','ovEnd'].forEach(o => $(o).style.display = o === id ? 'flex' : 'none'); }
+function hud(){
+  $('phase').textContent = t('ph_' + G.ph) + (code && G.ph !== 'solo' ? ' · ' + code : '');
+  const tt = G.t; $('timer').textContent = (G.ph === 'hide' || G.ph === 'seek') ? Math.floor(tt/60) + ':' + String(tt%60).padStart(2,'0') : '–';
+  const caught = isCaught();
+  $('role').textContent = myRole === 'seeker' ? t('rSeeker') : caught ? t('rFound') : t('rHider');
+  $('role').className = 'pill role-' + myRole;
+  const blind = myRole === 'seeker' && G.ph === 'hide';
+  $('blind').style.display = blind ? 'flex' : 'none'; $('blindN').textContent = G.t;
+  $('bPaint').style.display = canPaint() ? '' : 'none';
+  $('camo').style.display = (myRole === 'hider' && (G.ph === 'solo' || G.ph === 'hide' || G.ph === 'seek') && !caught) ? 'block' : 'none';
+  $('hint').textContent = myRole === 'seeker' && G.ph === 'seek' ? t('hSeek') : G.ph === 'seek' && !caught ? t('hFreeze') : caught ? t('hCaught') : t('hBase');
+  if (G.ph === 'seek'){ const remaining = allIds().filter(p => !G.seek.includes(p.cid) && !G.caught.includes(p.cid)).length; $('phase').textContent += ' · ' + t('hiddenN', { n: remaining }); }
+}
+setInterval(hud, 500);
+
+$('nick').value = store.get('nick') || '';
+$('lEn').onclick = () => { LANG = 'en'; store.set('lang', 'en'); applyLang(); };
+$('lFi').onclick = () => { LANG = 'fi'; store.set('lang', 'fi'); applyLang(); };
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.claude){ try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){} }
+function startSolo(){ game = null; G = { ph: 'solo', t: 0, seek: [], caught: [], rnd: 0, ht: 60, sk: 150, win: '' }; myRole = 'hider'; setSeekerLook(me, false); st.mode = 'play'; showOv(null); hud(); toast(t('tPractice'), 3000); }
+$('bSolo').onclick = () => { store.set('nick', nick()); startSolo(); };
+$('bCreate').onclick = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i=0;i<4;i++) c += A[Math.floor(Math.random()*A.length)]; enterGame(c, true); };
+$('bJoin').onclick = () => { const c = $('code').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) { toast(t('tType4')); return; } enterGame(c, false); };
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('bJoin').click(); });
+$('bStart').onclick = startRound;
+$('bLeave').onclick = leaveGame;
+$('bWalk').onclick = () => { st.mode = 'play'; showOv(null); };
+$('bAgain').onclick = () => { if (amHost()){ applyG(Object.assign({}, G, { ph: 'lobby', t: 0 })); dirty = true; } st.mode = 'lobby'; showOv('ovLobby'); };
+$('bMenu').onclick = () => { setPainting(false); if (game){ st.mode = G.ph === 'end' ? 'end' : 'lobby'; showOv(G.ph === 'end' ? 'ovEnd' : 'ovLobby'); } else { st.mode = 'menu'; showOv('ovMenu'); } };
+$('bCopy').onclick = async () => {
+  const url = transport === 'peer' && /^https?:/.test(location.protocol) ? ' ' + location.origin + location.pathname + '#' + code : '';
+  const msg = t('invite', { c: code }) + url;
+  try { await navigator.clipboard.writeText(msg); toast(t('tInvite')); } catch(e){ toast(t('tCopyBlocked', { c: code }), 2800); }
+};
+const syncOpt = () => { $('optHideV').textContent = $('optHide').value + ' s'; $('optSeekV').textContent = $('optSeek').value + ' s'; };
+$('optHide').oninput = $('optSeek').oninput = syncOpt; syncOpt();
+// arriving with #CODE in the link
+const hashCode = (location.hash || '').slice(1).toUpperCase();
+if (/^[A-Z0-9]{4}$/.test(hashCode)) $('code').value = hashCode;
+addEventListener('hashchange', () => { const h = (location.hash || '').slice(1).toUpperCase(); if (/^[A-Z0-9]{4}$/.test(h) && !game) $('code').value = h; });
+
+/* ---------------- camouflage meter (reads screen pixels) ---------------- */
+const gl = renderer.getContext(); const px = new Uint8Array(4);
+function readPx(x, y){ const pr = renderer.getPixelRatio(); gl.readPixels(Math.floor(x*pr), Math.floor((innerHeight - y)*pr), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; }
+const tmpV = new THREE.Vector3();
+function toScreen(v){ tmpV.copy(v).project(camera); return [(tmpV.x + 1)/2*innerWidth, (1 - tmpV.y)/2*innerHeight, tmpV.z]; }
+function measureCamo(){
+  const p = me.g.position, h = 1.2 * me.squash;
+  const top = toScreen(new THREE.Vector3(p.x, h, p.z)), bot = toScreen(new THREE.Vector3(p.x, 0, p.z)), mid = toScreen(new THREE.Vector3(p.x, h*0.5, p.z));
+  const hpx = Math.abs(bot[1] - top[1]); if (hpx < 6 || mid[2] > 1) return;
+  const pr = renderer.getPixelRatio(), w = hpx * 0.42;
+  const x0 = Math.max(0, Math.floor((mid[0] - w*1.4) * pr)), x1 = Math.min(Math.floor(innerWidth*pr) - 1, Math.ceil((mid[0] + w*1.4) * pr));
+  const yTop = Math.max(0, Math.floor((innerHeight - bot[1]) * pr)), yBot = Math.min(Math.floor(innerHeight*pr) - 1, Math.ceil((innerHeight - top[1] + hpx*0.2) * pr));
+  const W = x1 - x0 + 1, H = yBot - yTop + 1; if (W < 4 || H < 4 || W * H > 400000) return;
+  const buf = new Uint8Array(W * H * 4); gl.readPixels(x0, yTop, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+  const at = (sx, sy) => { const X = clamp(Math.round(sx*pr) - x0, 0, W-1), Y = clamp(Math.round((innerHeight - sy)*pr) - yTop, 0, H-1), i = (Y*W + X)*4; return [buf[i], buf[i+1], buf[i+2]]; };
+  const inside = [], out = [];
+  for (const f of [0.2, 0.45, 0.7]){ const y = top[1] + (bot[1]-top[1])*f; inside.push(at(mid[0] - w*0.35, y), at(mid[0] + w*0.35, y)); out.push(at(mid[0] - w*1.25, y), at(mid[0] + w*1.25, y)); }
+  out.push(at(mid[0], top[1] - hpx*0.15));
+  let total = 0; for (const a of inside){ let best = 1e9; for (const b of out){ const d = Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]); if (d < best) best = d; } total += best; }
+  const score = clamp(Math.round(100 - (total / inside.length) * 0.55), 0, 100);
+  st.camo = st.camo * 0.5 + score * 0.5;
+  $('camofill').style.width = st.camo + '%';
+  $('camolab').textContent = t('camo') + ' ' + Math.round(st.camo) + '% · ' + t(st.camo > 80 ? 'c4' : st.camo > 55 ? 'c3' : st.camo > 30 ? 'c2' : 'c1');
+}
+
+/* ---------------- main loop ---------------- */
+let last = performance.now(), camoT = 0;
+const fwd = new THREE.Vector3();
+function frame(now){
+  requestAnimationFrame(frame);
+  try { step(now); } catch (err) { if (!frame.err) { frame.err = 1; toast('Oops: ' + err.message, 6000); console.error(err); } }
+}
+function step(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const canMove = st.mode === 'play' && !st.painting && (G.ph === 'solo' || G.ph === 'lobby' || (G.ph === 'hide' && myRole === 'hider') || (G.ph === 'seek' && myRole === 'seeker'));
+  let mx = joy.x, mz = joy.y;
+  if (keys['a'] || keys['arrowleft']) mx -= 1; if (keys['d'] || keys['arrowright']) mx += 1;
+  if (keys['w'] || keys['arrowup']) mz -= 1; if (keys['s'] || keys['arrowdown']) mz += 1;
+  if (keys['q']) st.yaw += dt * 2; if (keys['e']) st.yaw -= dt * 2;
+  if (canMove && (mx || mz)){
+    const sp = (myRole === 'seeker' ? 5.2 : 4.4) * dt, len = Math.min(1, Math.hypot(mx, mz));
+    // camera-relative: forward = away from camera, right = screen right
+    const s = Math.sin(st.yaw), c = Math.cos(st.yaw), p = me.g.position;
+    const vx = (c * mx - s * -mz), vz = (-s * mx - c * -mz), vl = Math.hypot(vx, vz) || 1;
+    p.x += vx / vl * sp * len; p.z += vz / vl * sp * len;
+    collide(p); me.g.rotation.y = Math.atan2(vx, vz); dirty = true;
+  }
+  me.g.scale.set(1, me.squash, 1);
+  // remote players
+  for (const e of peers.values()){
+    e.d.g.position.lerp(e.d.tp, Math.min(1, dt * 10));
+    e.d.g.rotation.y = e.d.ty; e.d.g.scale.set(1, e.d.squash, 1);
+    const caught = G.caught.includes(e.d.id); e.d.body.material.opacity = caught ? 0.35 : 1;
+  }
+  me.body.material.opacity = isCaught() ? 0.35 : 1;
+  // camera
+  const dist = st.painting ? 2.6 : (myRole === 'seeker' && G.ph === 'seek' ? 3.4 : 4.4);
+  const p = me.g.position, ty = st.painting ? 0.6 * me.squash : 1.1;
+  camera.position.set(p.x + Math.sin(st.yaw) * Math.cos(st.pitch) * dist, ty + Math.sin(st.pitch) * dist + 0.4, p.z + Math.cos(st.yaw) * Math.cos(st.pitch) * dist);
+  camera.lookAt(p.x, ty, p.z);
+  renderer.render(scene, camera);
+  if (pendingSample){ const c = readPx(pendingSample.x, pendingSample.y); setColor((c[0] << 16) | (c[1] << 8) | c[2]); toast('Colour copied 💧', 900); pendingSample = null; }
+  camoT += dt; if (camoT > 0.7){ camoT = 0; if ($('camo').style.display === 'block') measureCamo(); }
+  send(false);
+}
+applyLang();
+$('load').style.display = 'none';
+showOv('ovMenu');
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
