@@ -89,6 +89,7 @@ input[type=text]{font:inherit;font-size:18px;font-weight:700;padding:10px 14px;b
 <div id="hint"></div>
 <div id="ctrl">
   <button class="btn alt" id="bMenu">☰</button>
+  <button class="btn dark" id="bJump" data-i18n="jumpBtn" style="min-height:64px;min-width:100px;font-size:18px">⬆ Jump</button>
   <button class="btn" id="bPaint" data-i18n="paintBtn">🎨 Paint</button>
 </div>
 
@@ -121,6 +122,7 @@ input[type=text]{font:inherit;font-size:18px;font-weight:700;padding:10px 14px;b
       <rect x="52" y="6" width="46" height="8" rx="4" fill="#1d2a22"/><rect x="60" y="-6" width="30" height="14" rx="5" fill="#1d2a22"/>
     </svg>
     <div class="lang" role="group" aria-label="Language"><button id="lEn" type="button">English</button><button id="lFi" type="button">Suomi</button></div>
+    <div class="lang" role="group" aria-label="Graphics"><button id="gLow" type="button" data-i18n="gLow">Fast</button><button id="gHigh" type="button" data-i18n="gHigh">Pretty ✨</button></div>
     <h1>Daddy Chameleon</h1>
     <p class="sub" data-i18n="tagline"></p>
     <label class="field"><span data-i18n="nickname">Your nickname</span><input type="text" id="nick" maxlength="14" placeholder="Big Dad"></label>
@@ -183,7 +185,7 @@ function toast(msg, ms = 1600){ const t = $('toast'); t.textContent = msg; t.sty
 
 /* ---------------- languages ---------------- */
 const I18N = {
- en: { loading:'Loading Daddy Chameleon…', paintBtn:'🎨 Paint', pick:'💧 Pick from world', fill:'Fill all', undo:'Undo', done:'Done', brush:'Brush', squash:'Squash',
+ en: { loading:'Loading Daddy Chameleon…', paintBtn:'🎨 Paint', jumpBtn:'⬆ Jump', gLow:'Fast', gHigh:'Pretty ✨', pick:'💧 Pick from world', fill:'Fill all', undo:'Undo', done:'Done', brush:'Brush', squash:'Squash',
   paintNote:'Drag on Daddy to paint · drag elsewhere to turn · tap 💧 then tap the world to copy a colour',
   tagline:'Paint yourself to match the room. Seekers have to spot you before the clock runs out.', nickname:'Your nickname', nickPh:'Big Dad', codePh:'CODE',
   create:'Create game & invite', join:'Join', solo:'Practice alone', credit:'Game made by Korpi Creations-Finhenkka',
@@ -196,14 +198,14 @@ const I18N = {
   stSeeker:'seeker', stFound:'found', stHidden:'stayed hidden ✨',
   ph_solo:'Practice', ph_lobby:'Lobby', ph_hide:'Hiding', ph_seek:'Seeking', ph_end:'Round over', hiddenN:'{n} hidden',
   rSeeker:'Seeker 👀', rFound:'Found 👻', rHider:'Hider 🎨',
-  hSeek:'Move with the left side · tap a hidden Daddy to catch them', hFreeze:'Stay still! You can look around with the right side', hCaught:'You were found, so you can watch the rest', hBase:'Left side: move · Right side: look · 🎨 to paint',
+  hSeek:'Move with the left side · tap a hidden Daddy to catch them', hFreeze:'Stay still! You can look around with the right side', hCaught:'You were found, so you can watch the rest', hBase:'Left side: move · Right side: look · ⬆ jump (Space) · 🎨 to paint',
   camo:'Camouflage', c4:'nearly invisible', c3:'pretty sneaky', c2:'a bit obvious', c1:'very obvious',
   tCopied:'Colour copied 💧', tDrop:'Tap anything to copy its colour', tSeekNoPaint:'Seekers can’t paint', tPaintOver:'Painting is over — stay still!', tEyes:'Eyes need a second…',
   tFound:'Found {n}! 🎯', tNothing:'Nothing there… just furniture', tHide:'HIDE! Paint yourself to match the room 🎨', tGo:'GO! Tap on hidden Daddies 👀', tFreeze:'Freeze! Seekers are coming…',
   tConnecting:'Connecting…', tNoJoin:'Could not join that game', tNoGame:'No game with that code. Check the code and that the host is still in the lobby.', tHostLeft:'The host left the game',
   tInvite:'Invite copied, paste it to the others', tCopyBlocked:'Copy blocked, just tell them the code: {c}', tType4:'Type the 4-letter game code', tPractice:'Paint yourself to match something, then check your camouflage meter',
   tOffline:'Online play isn’t available here. Starting practice.', tLost:'Connection lost', invite:'Play Daddy Chameleon with me! Code: {c}', defNick:'Daddy', aDaddy:'a Daddy' },
- fi: { loading:'Ladataan Daddy Chameleonia…', paintBtn:'🎨 Maalaa', pick:'💧 Poimi väri', fill:'Täytä kaikki', undo:'Kumoa', done:'Valmis', brush:'Sivellin', squash:'Litistä',
+ fi: { loading:'Ladataan Daddy Chameleonia…', paintBtn:'🎨 Maalaa', jumpBtn:'⬆ Hyppää', gLow:'Nopea', gHigh:'Kaunis ✨', pick:'💧 Poimi väri', fill:'Täytä kaikki', undo:'Kumoa', done:'Valmis', brush:'Sivellin', squash:'Litistä',
   paintNote:'Vedä isin päällä maalataksesi · vedä muualla kääntääksesi · napauta 💧 ja sitten jotain kohtaa kopioidaksesi värin',
   tagline:'Maalaa itsesi huoneen näköiseksi. Etsijöiden pitää bongata sinut ennen kuin aika loppuu.', nickname:'Nimimerkkisi', nickPh:'Iso-Isi', codePh:'KOODI',
   create:'Luo peli ja kutsu', join:'Liity', solo:'Harjoittele yksin', credit:'Pelin on tehnyt Korpi Creations-Finhenkka',
@@ -216,7 +218,7 @@ const I18N = {
   stSeeker:'etsijä', stFound:'löydetty', stHidden:'pysyi piilossa ✨',
   ph_solo:'Harjoitus', ph_lobby:'Aula', ph_hide:'Piiloutuminen', ph_seek:'Etsintä', ph_end:'Kierros ohi', hiddenN:'{n} piilossa',
   rSeeker:'Etsijä 👀', rFound:'Löydetty 👻', rHider:'Piiloutuja 🎨',
-  hSeek:'Liiku vasemmalla puolella · napauta piiloutunutta isiä napataksesi hänet', hFreeze:'Pysy paikallasi! Voit katsella ympärillesi oikealla puolella', hCaught:'Sinut löydettiin, voit katsoa loppuun', hBase:'Vasen puoli: liiku · Oikea puoli: katso · 🎨 maalaa',
+  hSeek:'Liiku vasemmalla puolella · napauta piiloutunutta isiä napataksesi hänet', hFreeze:'Pysy paikallasi! Voit katsella ympärillesi oikealla puolella', hCaught:'Sinut löydettiin, voit katsoa loppuun', hBase:'Vasen puoli: liiku · Oikea puoli: katso · ⬆ hyppää (välilyönti) · 🎨 maalaa',
   camo:'Naamiointi', c4:'lähes näkymätön', c3:'aika ovela', c2:'vähän näkyvä', c1:'tosi näkyvä',
   tCopied:'Väri kopioitu 💧', tDrop:'Napauta mitä tahansa kopioidaksesi sen värin', tSeekNoPaint:'Etsijät eivät voi maalata', tPaintOver:'Maalausaika on ohi — pysy paikallasi!', tEyes:'Silmät tarvitsevat hetken…',
   tFound:'Löysit: {n}! 🎯', tNothing:'Ei mitään… pelkkiä huonekaluja', tHide:'PIILOUDU! Maalaa itsesi huoneen näköiseksi 🎨', tGo:'NYT! Napauta piiloutuneita isejä 👀', tFreeze:'Jähmety! Etsijät tulevat…',
@@ -242,16 +244,47 @@ let joinedAt = Date.now();
 /* ---------------- renderer & scene ---------------- */
 const cv = $('cv');
 const mobile = matchMedia('(pointer:coarse)').matches;
-const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'low-power' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+let gfx = store.get('gfx') === 'low' ? 'low' : 'high';
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: gfx === 'high', powerPreference: 'high-performance' });
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbfe6ff);
 scene.fog = new THREE.Fog(0xbfe6ff, 30, 70);
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 200);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 0.85));
-const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(12, 20, 8); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 0.72));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(12, 20, 8); scene.add(sun);
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
+
+// soft shadows from the sun (Pretty mode)
+sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+const shc = sun.shadow.camera; shc.left = shc.bottom = -34; shc.right = shc.top = 34; shc.near = 1; shc.far = 80;
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+function applyGfx(){
+  const hi = gfx === 'high';
+  renderer.setPixelRatio(hi ? Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2) : 1);
+  renderer.shadowMap.enabled = hi; sun.castShadow = hi;
+  scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  resize();
+}
+applyGfx();
+
+// sky dome with a gradient, plus slow drifting clouds
+const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 24, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color(0x3d9be8) }, mid: { value: new THREE.Color(0xbfe6ff) } },
+  vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 mid; varying float h; void main(){ gl_FragColor = vec4(mix(mid, top, smoothstep(0.0, 0.7, h)), 1.0); }'
+}));
+sky.renderOrder = -1; scene.add(sky);
+const clouds = new THREE.Group();
+{ const cg = new THREE.SphereGeometry(1, 10, 8), cm = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: 0.92 });
+  for (let i = 0; i < 9; i++){
+    const a = i / 9 * 6.283 + (i % 2) * 0.3, r = 70 + (i * 37 % 30), y = 32 + (i * 13 % 14), c = new THREE.Group();
+    for (let j = 0; j < 4; j++){ const s = new THREE.Mesh(cg, cm); s.position.set(j * 5 - 7.5, (j % 2) * 1.5, (j * 3) % 4); s.scale.set(7 + (j % 2) * 3, 3.5, 5); c.add(s); }
+    c.position.set(Math.cos(a) * r, y, Math.sin(a) * r); c.rotation.y = -a; clouds.add(c);
+  }
+  scene.add(clouds); }
 
 /* ---------------- world (same on every phone: fixed seed) ---------------- */
 const PAL = [0xe5484d,0xff8a1f,0xffc53d,0x46c26b,0x1f6b4a,0x3e9bd6,0x7cc6ff,0x8e5bd6,0xf4a3c0,0x8a5a3c,0xd8c7a0,0xffffff,0x2b2b2b,0x7a8a80];
@@ -267,11 +300,11 @@ function patTex(kind, a, b){
   else if (kind === 1) for (let i=0;i<64;i+=16) for (let j=0;j<64;j+=16) { x.beginPath(); x.arc(i+8,j+8,4,0,7); x.fill(); }
   else if (kind === 2) { for (let i=0;i<64;i+=32) for (let j=0;j<64;j+=32) { x.fillRect(i,j,16,16); x.fillRect(i+16,j+16,16,16); } }
   else if (kind === 3) { x.lineWidth = 6; x.strokeStyle = hex(b); for (let i=-64;i<128;i+=20){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+64,64); x.stroke(); } }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; return t;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
 }
 function addMesh(geo, mat, x, y, z, solid){
-  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m); worldMeshes.push(m);
-  if (solid) solids.push({ x, z, hw: solid[0], hd: solid[1] });
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = y > 0.05; m.receiveShadow = true; scene.add(m); worldMeshes.push(m);
+  if (solid) solids.push({ x, z, hw: solid[0], hd: solid[1], h: solid[2] || 99 });
   return m;
 }
 // floor: big tiles
@@ -290,7 +323,9 @@ for (let s=0;s<4;s++){
   m.position.set(Math.sin(a) * ARENA, 3, Math.cos(a) * ARENA);
 }
 // props
-const boxGeo = new THREE.BoxGeometry(1,1,1), cylGeo = new THREE.CylinderGeometry(0.5,0.5,1,16), coneGeo = new THREE.ConeGeometry(0.9,1.6,10), ballGeo = new THREE.SphereGeometry(0.5,16,12);
+const boxGeo = new THREE.BoxGeometry(1,1,1), cylGeo = new THREE.CylinderGeometry(0.5,0.5,1,28), coneGeo = new THREE.ConeGeometry(0.9,1.6,14), ballGeo = new THREE.SphereGeometry(0.5,32,20);
+// cream skirting boards along the walls
+for (let s=0;s<4;s++){ const a = s*Math.PI/2; const m = addMesh(boxGeo, new THREE.MeshLambertMaterial({ color: 0xfff6e4 }), Math.sin(a)*(ARENA-0.36), 0.22, Math.cos(a)*(ARENA-0.36)); m.rotation.y = a; m.scale.set(ARENA*2, 0.44, 0.12); }
 function farFromCenter(x,z){ return Math.hypot(x,z) > 3; }
 for (let i=0;i<46;i++){
   const x = (rnd()-.5)*(ARENA*2-5), z = (rnd()-.5)*(ARENA*2-5); if (!farFromCenter(x,z)) continue;
@@ -298,9 +333,9 @@ for (let i=0;i<46;i++){
   const mat = new THREE.MeshLambertMaterial({ map: patTex(Math.floor(rnd()*4), pick(PAL), pick(PAL)) });
   if (kind < 0.45){ // crate / block
     const w = 1+rnd()*2.6, h = 0.6+rnd()*2.2, d = 1+rnd()*2.6;
-    const m = addMesh(boxGeo, mat, x, h/2, z, [w/2, d/2]); m.scale.set(w,h,d);
+    const m = addMesh(boxGeo, mat, x, h/2, z, [w/2, d/2, h]); m.scale.set(w,h,d);
   } else if (kind < 0.7){ // barrel
-    const r = 0.5+rnd()*0.6, h = 0.9+rnd()*1.4; const m = addMesh(cylGeo, mat, x, h/2, z, [r, r]); m.scale.set(r*2, h, r*2);
+    const r = 0.5+rnd()*0.6, h = 0.9+rnd()*1.4; const m = addMesh(cylGeo, mat, x, h/2, z, [r, r, h]); m.scale.set(r*2, h, r*2);
   } else if (kind < 0.85){ // potted plant
     addMesh(cylGeo, new THREE.MeshLambertMaterial({ color: pick([0x8a5a3c,0xe5484d,0xffffff]) }), x, 0.35, z, [0.45,0.45]).scale.set(0.9,0.7,0.9);
     addMesh(coneGeo, new THREE.MeshLambertMaterial({ color: pick([0x46c26b,0x1f6b4a,0x2f8f4f]) }), x, 1.5, z);
@@ -315,14 +350,14 @@ for (let i=0;i<8;i++){
   const w = 3+rnd()*3, h = 1.2+rnd()*2.4;
   const m = addMesh(boxGeo, new THREE.MeshLambertMaterial({ map: patTex(Math.floor(rnd()*4), pick(PAL), pick(PAL)) }), x, h/2, z);
   m.rotation.y = a; m.scale.set(w, h, 1.2);
-  const horiz = side % 2 === 0; solids.push({ x, z, hw: horiz ? w/2 : 0.6, hd: horiz ? 0.6 : w/2 });
+  const horiz = side % 2 === 0; solids.push({ x, z, hw: horiz ? w/2 : 0.6, hd: horiz ? 0.6 : w/2, h });
 }
 
 /* ---------------- Daddy (player) model ---------------- */
 const GRID = 16;
 const profile = [[0,0],[0.3,0.02],[0.45,0.12],[0.52,0.36],[0.5,0.66],[0.42,0.94],[0.27,1.12],[0.0,1.2]].map(p => new THREE.Vector2(p[0], p[1]));
 const bodyGeo = new THREE.LatheGeometry(profile, 24);
-const hatGeo = new THREE.CylinderGeometry(0.28, 0.32, 0.22, 16), brimGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.04, 20);
+const hatGeo = new THREE.CylinderGeometry(0.28, 0.32, 0.22, 16), brimGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.04, 20), eyeGeo = new THREE.SphereGeometry(0.09, 10, 8), pupGeo = new THREE.SphereGeometry(0.05, 8, 6);
 function whitePaint(){ return new Array(GRID*GRID).fill(0xffffff); }
 function makeDaddy(isSeeker){
   const g = new THREE.Group();
@@ -333,36 +368,43 @@ function makeDaddy(isSeeker){
   const hatMat = new THREE.MeshBasicMaterial({ color: 0xe5484d });
   const hat = new THREE.Mesh(hatGeo, hatMat), brim = new THREE.Mesh(brimGeo, hatMat);
   hat.position.y = 1.28; brim.position.y = 1.18; hat.visible = brim.visible = isSeeker;
-  g.add(hat, brim);
+  const extras = [];
+  { const eyeM = new THREE.MeshBasicMaterial({ color: 0xffffff }), darkM = new THREE.MeshBasicMaterial({ color: 0x1d2a22 });
+    for (const sx of [-1, 1]){ const e = new THREE.Mesh(eyeGeo, eyeM); e.position.set(sx * 0.17, 0.86, 0.4); const pu = new THREE.Mesh(pupGeo, darkM); pu.position.set(sx * 0.17, 0.86, 0.47); extras.push(e, pu); }
+    const mo = new THREE.Mesh(boxGeo, darkM); mo.position.set(0, 0.7, 0.47); mo.scale.set(0.34, 0.07, 0.08); extras.push(mo);
+    extras.forEach(m => m.visible = isSeeker); }
+  g.add(hat, brim, ...extras);
   scene.add(g);
-  const d = { g, body, hat, brim, c, ctx, tex, paint: whitePaint(), squash: 1, seeker: isSeeker, tp: new THREE.Vector3(), ty: 0 };
+  const d = { g, body, hat, brim, extras, c, ctx, tex, paint: whitePaint(), squash: 1, seeker: isSeeker, tp: new THREE.Vector3(), ty: 0 };
   drawPaint(d); body.userData.daddy = d;
   return d;
 }
 function drawPaint(d){ for (let i=0;i<GRID*GRID;i++){ d.ctx.fillStyle = hex(d.paint[i]); d.ctx.fillRect(i%GRID, Math.floor(i/GRID), 1, 1); } d.tex.needsUpdate = true; }
-function setSeekerLook(d, on){ d.seeker = on; d.hat.visible = d.brim.visible = on; }
+function setSeekerLook(d, on){ d.seeker = on; d.hat.visible = d.brim.visible = on; d.extras.forEach(m => m.visible = on); }
 function encPaint(p){ return p.map(v => v.toString(16).padStart(6,'0')).join(''); }
 function decPaint(s){ if (typeof s !== 'string' || s.length !== GRID*GRID*6 || /[^0-9a-f]/i.test(s)) return null; const o = []; for (let i=0;i<GRID*GRID;i++) o.push(parseInt(s.substr(i*6,6),16)); return o; }
 
 /* ---------------- local state ---------------- */
 const me = makeDaddy(false);
-const st = { yaw: 0, pitch: 0.35, mode: 'menu', painting: false, dropper: false, color: 0x46c26b, brush: 1, undo: [], claims: [], lastSpot: 0, camo: 0 };
+const st = { yaw: 0, pitch: 0.35, mode: 'menu', painting: false, dropper: false, color: 0x46c26b, brush: 1, undo: [], claims: [], lastSpot: 0, camo: 0, vy: 0, grounded: true, jb: 0, camY: 0, gr: 0 };
 let G = { ph: 'solo', t: 0, seek: [], caught: [], rnd: 0, ht: 60, sk: 150, win: '' };
 let myRole = 'hider';
 function spawn(){
   const a = Math.random()*Math.PI*2, r = myRole === 'seeker' ? 1 : 6 + Math.random()*10;
-  me.g.position.set(Math.cos(a)*r, 0, Math.sin(a)*r); st.yaw = Math.random()*6.28;
+  me.g.position.set(Math.cos(a)*r, 0, Math.sin(a)*r); st.yaw = Math.random()*6.28; st.vy = 0; st.camY = 0;
 }
 spawn();
 
 /* ---------------- collision ---------------- */
-function collide(p){
-  const R = 0.45, lim = ARENA - 0.8;
+let groundH = 0; // height of the surface under the player after the last collide()
+function collide(p, prevY){
+  const R = 0.45, lim = ARENA - 0.8; groundH = 0; const top = prevY === undefined ? p.y : Math.max(p.y, prevY);
   p.x = clamp(p.x, -lim, lim); p.z = clamp(p.z, -lim, lim);
   for (const s of solids){
     const cx = clamp(p.x, s.x - s.hw, s.x + s.hw), cz = clamp(p.z, s.z - s.hd, s.z + s.hd);
     const dx = p.x - cx, dz = p.z - cz, d2 = dx*dx + dz*dz;
-    if (d2 < R*R){ if (d2 > 1e-6){ const d = Math.sqrt(d2); p.x = cx + dx/d*R; p.z = cz + dz/d*R; } else { p.x += R; } }
+    if (top >= s.h - 0.2){ if (d2 < 0.09 && s.h > groundH) groundH = s.h; } // above it: stand on top
+    else if (d2 < R*R){ if (d2 > 1e-6){ const d = Math.sqrt(d2); p.x = cx + dx/d*R; p.z = cz + dz/d*R; } else { p.x += R; } }
   }
 }
 
@@ -386,6 +428,7 @@ function setPainting(on){
   st.painting = on; $('paint').style.display = on ? 'block' : 'none'; $('ctrl').style.display = on ? 'none' : 'flex'; if (!on) dropper(false);
 }
 $('bPaint').onclick = () => setPainting(!st.painting);
+$('bJump').addEventListener('pointerdown', e => { e.preventDefault(); st.jb = 0.15; });
 function paintAt(uv){
   const cx = Math.floor(uv.x * GRID) % GRID, cy = GRID - 1 - clamp(Math.floor(uv.y * GRID), 0, GRID-1), r = st.brush;
   let changed = false;
@@ -398,7 +441,7 @@ function paintAt(uv){
   if (changed){ drawPaint(me); dirty = true; }
 }
 
-/* ---------------- input ---------------- */
+        /* ---------------- input ---------------- */
 const keys = {}; addEventListener('keydown', e => keys[e.key.toLowerCase()] = true); addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 const look = new Map(); // pointerId -> {x,y,sx,sy,t,paint}
@@ -525,7 +568,7 @@ function peerJoin(gameCode, create){
 function presenceOf(p){ return p && (p.presence || p.state || p.data || p.value) || null; }
 function myPresence(){
   const c = encPaint(me.paint), half = c.length / 2;
-  const o = { cid, j: joinedAt, n: nick(), x: +me.g.position.x.toFixed(2), z: +me.g.position.z.toFixed(2), y: +me.g.rotation.y.toFixed(2), s: +me.squash.toFixed(2), c1: c.slice(0, half), c2: c.slice(half), cl: st.claims.slice(0, 20) };
+  const o = { cid, j: joinedAt, n: nick(), x: +me.g.position.x.toFixed(2), z: +me.g.position.z.toFixed(2), y: +me.g.rotation.y.toFixed(2), v: +me.g.position.y.toFixed(2), s: +me.squash.toFixed(2), c1: c.slice(0, half), c2: c.slice(half), cl: st.claims.slice(0, 20) };
   o.g = amHost() ? G : null;
   return o;
 }
@@ -550,7 +593,7 @@ function onPeers(change){
     let e = peers.get(pr.cid);
     if (!e){ e = { d: makeDaddy(false), pres: {} }; e.d.id = pr.cid; e.d.g.position.set(+pr.x || 0, 0, +pr.z || 0); peers.set(pr.cid, e); }
     e.pres = pr; e.d.name = String(pr.n || 'Daddy').slice(0, 14);
-    e.d.tp.set(clamp(+pr.x || 0, -ARENA, ARENA), 0, clamp(+pr.z || 0, -ARENA, ARENA)); e.d.ty = +pr.y || 0; e.d.squash = clamp(+pr.s || 1, 0.4, 1.3);
+    e.d.tp.set(clamp(+pr.x || 0, -ARENA, ARENA), clamp(+pr.v || 0, 0, 6), clamp(+pr.z || 0, -ARENA, ARENA)); e.d.ty = +pr.y || 0; e.d.squash = clamp(+pr.s || 1, 0.4, 1.3);
     if (pr.c !== e.lastC){ const p2 = decPaint(pr.c); if (p2){ e.d.paint = p2; drawPaint(e.d); } e.lastC = pr.c; }
   }
   for (const [id, e] of peers) if (!seen.has(id)){ scene.remove(e.d.g); peers.delete(id); }
@@ -671,6 +714,7 @@ function hud(){
   const blind = myRole === 'seeker' && G.ph === 'hide';
   $('blind').style.display = blind ? 'flex' : 'none'; $('blindN').textContent = G.t;
   $('bPaint').style.display = canPaint() ? '' : 'none';
+  $('bJump').style.display = (G.ph === 'seek' && myRole === 'hider') || caught ? 'none' : '';
   $('camo').style.display = (myRole === 'hider' && (G.ph === 'solo' || G.ph === 'hide' || G.ph === 'seek') && !caught) ? 'block' : 'none';
   $('hint').textContent = myRole === 'seeker' && G.ph === 'seek' ? t('hSeek') : G.ph === 'seek' && !caught ? t('hFreeze') : caught ? t('hCaught') : t('hBase');
   if (G.ph === 'seek'){ const remaining = allIds().filter(p => !G.seek.includes(p.cid) && !G.caught.includes(p.cid)).length; $('phase').textContent += ' · ' + t('hiddenN', { n: remaining }); }
@@ -710,12 +754,12 @@ const tmpV = new THREE.Vector3();
 function toScreen(v){ tmpV.copy(v).project(camera); return [(tmpV.x + 1)/2*innerWidth, (1 - tmpV.y)/2*innerHeight, tmpV.z]; }
 function measureCamo(){
   const p = me.g.position, h = 1.2 * me.squash;
-  const top = toScreen(new THREE.Vector3(p.x, h, p.z)), bot = toScreen(new THREE.Vector3(p.x, 0, p.z)), mid = toScreen(new THREE.Vector3(p.x, h*0.5, p.z));
+  const top = toScreen(new THREE.Vector3(p.x, p.y + h, p.z)), bot = toScreen(new THREE.Vector3(p.x, p.y, p.z)), mid = toScreen(new THREE.Vector3(p.x, p.y + h*0.5, p.z));
   const hpx = Math.abs(bot[1] - top[1]); if (hpx < 6 || mid[2] > 1) return;
   const pr = renderer.getPixelRatio(), w = hpx * 0.42;
   const x0 = Math.max(0, Math.floor((mid[0] - w*1.4) * pr)), x1 = Math.min(Math.floor(innerWidth*pr) - 1, Math.ceil((mid[0] + w*1.4) * pr));
   const yTop = Math.max(0, Math.floor((innerHeight - bot[1]) * pr)), yBot = Math.min(Math.floor(innerHeight*pr) - 1, Math.ceil((innerHeight - top[1] + hpx*0.2) * pr));
-  const W = x1 - x0 + 1, H = yBot - yTop + 1; if (W < 4 || H < 4 || W * H > 400000) return;
+  const W = x1 - x0 + 1, H = yBot - yTop + 1; if (W < 4 || H < 4 || W * H > 1200000) return;
   const buf = new Uint8Array(W * H * 4); gl.readPixels(x0, yTop, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
   const at = (sx, sy) => { const X = clamp(Math.round(sx*pr) - x0, 0, W-1), Y = clamp(Math.round((innerHeight - sy)*pr) - yTop, 0, H-1), i = (Y*W + X)*4; return [buf[i], buf[i+1], buf[i+2]]; };
   const inside = [], out = [];
@@ -730,6 +774,21 @@ function measureCamo(){
 
 /* ---------------- main loop ---------------- */
 let last = performance.now(), camoT = 0;
+const JUMP_V = 9, GRAV = 22;
+// landing marker (only you see it while airborne) + dust puffs
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.5, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
+const dust = [], dustGeo = new THREE.SphereGeometry(0.12, 6, 5); let dustI = 0;
+for (let i = 0; i < 16; i++){ const m = new THREE.Mesh(dustGeo, new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; scene.add(m); dust.push({ m, life: 0, vx: 0, vy: 0, vz: 0 }); }
+function puff(x, y, z, n){
+  for (let i = 0; i < n; i++){ const d = dust[dustI++ % dust.length], a = Math.random() * 6.283;
+    d.m.position.set(x + Math.cos(a) * 0.3, y + 0.08, z + Math.sin(a) * 0.3); d.vx = Math.cos(a) * 1.4; d.vz = Math.sin(a) * 1.4; d.vy = 0.8 + Math.random() * 0.6; d.life = 0.5; d.m.visible = true; }
+}
+function stepDust(dt){
+  for (const d of dust){ if (d.life <= 0) continue; d.life -= dt; if (d.life <= 0){ d.m.visible = false; continue; }
+    d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt;
+    const k = d.life / 0.5; d.m.material.opacity = k * 0.7; d.m.scale.setScalar(1 + (1 - k) * 1.8); }
+}
 const fwd = new THREE.Vector3();
 function frame(now){
   requestAnimationFrame(frame);
@@ -742,6 +801,7 @@ function step(now){
   if (keys['a'] || keys['arrowleft']) mx -= 1; if (keys['d'] || keys['arrowright']) mx += 1;
   if (keys['w'] || keys['arrowup']) mz -= 1; if (keys['s'] || keys['arrowdown']) mz += 1;
   if (keys['q']) st.yaw += dt * 2; if (keys['e']) st.yaw -= dt * 2;
+  if (keys[' ']) st.jb = 0.12;
   if (canMove && (mx || mz)){
     const sp = (myRole === 'seeker' ? 5.2 : 4.4) * dt, len = Math.min(1, Math.hypot(mx, mz));
     // camera-relative: forward = away from camera, right = screen right
@@ -750,7 +810,18 @@ function step(now){
     p.x += vx / vl * sp * len; p.z += vz / vl * sp * len;
     collide(p); me.g.rotation.y = Math.atan2(vx, vz); dirty = true;
   }
-  me.g.scale.set(1, me.squash, 1);
+  // jumping: gravity, landing on crates/barrels you can reach, stretch while airborne
+  const mp = me.g.position, prevY = mp.y;
+  st.jb = Math.max(0, st.jb - dt);
+  if (canMove && st.jb > 0 && st.grounded){ st.vy = JUMP_V; st.grounded = false; st.jb = 0; puff(mp.x, mp.y, mp.z, 7); }
+  st.vy = Math.max(st.vy - GRAV * dt, -30); mp.y += st.vy * dt;
+  collide(mp, prevY); const gr = groundH; st.gr = gr;
+  if (mp.y <= gr + 0.0005){ if (!st.grounded && st.vy < -4) puff(mp.x, gr, mp.z, 5); mp.y = gr; st.vy = 0; st.grounded = true; } else st.grounded = false;
+  if (Math.abs(mp.y - prevY) > 1e-4) dirty = true;
+  const sk = st.grounded ? 1 : 1 + clamp(st.vy, -10, 10) * 0.012;
+  me.g.scale.set(1 / Math.sqrt(sk), me.squash * sk, 1 / Math.sqrt(sk));
+  ring.visible = !st.grounded && st.mode === 'play'; ring.position.set(mp.x, gr + 0.03, mp.z);
+  clouds.rotation.y += dt * 0.008; stepDust(dt);
   // remote players
   for (const e of peers.values()){
     e.d.g.position.lerp(e.d.tp, Math.min(1, dt * 10));
@@ -760,7 +831,8 @@ function step(now){
   me.body.material.opacity = isCaught() ? 0.35 : 1;
   // camera
   const dist = st.painting ? 2.6 : (myRole === 'seeker' && G.ph === 'seek' ? 3.4 : 4.4);
-  const p = me.g.position, ty = st.painting ? 0.6 * me.squash : 1.1;
+  const p = me.g.position; st.camY += (p.y - st.camY) * Math.min(1, dt * 9);
+  const ty = (st.painting ? 0.6 * me.squash : 1.1) + st.camY;
   camera.position.set(p.x + Math.sin(st.yaw) * Math.cos(st.pitch) * dist, ty + Math.sin(st.pitch) * dist + 0.4, p.z + Math.cos(st.yaw) * Math.cos(st.pitch) * dist);
   camera.lookAt(p.x, ty, p.z);
   renderer.render(scene, camera);
@@ -769,6 +841,9 @@ function step(now){
   send(false);
 }
 applyLang();
+function setGfx(q){ gfx = q; store.set('gfx', q); applyGfx(); $('gLow').classList.toggle('on', q === 'low'); $('gHigh').classList.toggle('on', q === 'high'); }
+$('gLow').onclick = () => setGfx('low'); $('gHigh').onclick = () => setGfx('high');
+$('gLow').classList.toggle('on', gfx === 'low'); $('gHigh').classList.toggle('on', gfx === 'high');
 $('load').style.display = 'none';
 showOv('ovMenu');
 requestAnimationFrame(frame);
