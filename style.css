@@ -1,0 +1,88 @@
+/* Daddy Chameleon – tyylit
+   VOICE: loud, friendly party game, a toy box at a sleepover
+   COLOUR and TYPE: jungle green ground, cream panels, tangerine accent; Baloo 2 everywhere
+   LAYOUT: full-bleed canvas, floating HUD at edges, thumbs-reach controls at the bottom corners */
+
+/* ---------- Perusasetukset ---------- */
+:root{color-scheme:light dark;--g:#1f6b4a;--g2:#164d36;--cream:#fff6e4;--ink:#1d2a22;--or:#ff8a1f;--red:#e5484d;--sky:#7cc6ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--g2);font:16px/1.4 "Baloo 2",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;z-index:30;background:var(--g2)}
+
+/* ---------- Pelinäkymän HUD (ylärivi, mittarit, vihjeet) ---------- */
+.hud{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none;z-index:5}
+.pill{background:rgba(255,246,228,.94);border-radius:999px;padding:4px 14px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.25);pointer-events:auto;white-space:nowrap}
+.pill.role-seeker{background:var(--red);color:#fff}.pill.role-hider{background:var(--sky)}
+#timer{font-size:22px;min-width:64px;text-align:center}
+#hint{position:fixed;left:12px;bottom:max(14px,env(safe-area-inset-bottom));color:#fff;font-weight:600;font-size:14px;max-width:46vw;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(29,42,34,.92);color:#fff;font-weight:800;font-size:20px;padding:10px 20px;border-radius:16px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+
+/* naamiointimittari */
+#camo{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 46px);z-index:5;display:none;width:min(260px,60vw)}
+#camo .bar{height:12px;border-radius:8px;background:rgba(0,0,0,.35);overflow:hidden}
+#camo .fill{height:100%;width:0;background:linear-gradient(90deg,#e5484d,#ffc53d,#46c26b);transition:width .4s}
+#camo .lab{color:#fff;font-weight:700;font-size:13px;text-align:center;text-shadow:0 1px 3px #000}
+
+/* ---------- Painikkeet ---------- */
+.btn{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:16px;padding:10px 18px;min-height:46px;background:var(--or);color:#2a1300;box-shadow:0 4px 0 #b65800;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b65800}
+.btn.alt{background:var(--cream);box-shadow:0 4px 0 #c9b98f}
+.btn.dark{background:var(--g);color:#fff;box-shadow:0 4px 0 #0c2d1f}
+.btn:disabled{opacity:.45}
+.btn:focus-visible,input:focus-visible,.room:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ---------- Ohjaimet: oikean alakulman napit ja vasen peukalotatti ---------- */
+#ctrl{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:flex-end;z-index:5}
+#joy{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5);display:none;z-index:4;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,246,228,.9)}
+
+/* ---------- Maalauspaneeli ---------- */
+#paint{position:fixed;left:0;right:0;bottom:0;background:rgba(255,246,228,.97);border-radius:22px 22px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom));display:none;z-index:6;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
+#paint .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.2);cursor:pointer;flex:none}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+#cur{width:46px;height:46px}
+.tool{font:inherit;font-weight:700;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:6px 10px;min-height:44px;cursor:pointer}
+.tool.on{background:var(--ink);color:#fff}
+#paint label{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+input[type=range]{width:110px;accent-color:var(--or)}
+
+/* ---------- Valikot (päävalikko, aula, tulokset) ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:10;padding:16px;background:radial-gradient(circle at 30% 20%,#2e8a5f,#123d2b 70%)}
+.ov.see{background:rgba(10,30,20,.55)}
+.card{background:var(--cream);border-radius:28px;padding:22px;width:min(420px,100%);box-shadow:0 8px 0 #c9b98f,0 20px 40px rgba(0,0,0,.4);max-height:92vh;overflow:auto}
+h1{font-size:44px;line-height:1.02;margin:0 0 4px;color:var(--g);font-weight:800;text-wrap:balance}
+h2{font-size:28px;line-height:1.05;margin:0 0 8px;color:var(--g)}
+.sub{margin:0 0 14px;color:#4b5a50}
+.logo{display:block;margin:0 auto 6px;width:150px;height:110px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-weight:700;font-size:14px}
+input[type=text]{font:inherit;font-size:18px;font-weight:700;padding:10px 14px;border-radius:14px;border:3px solid #d9c9a3;background:#fff;color:var(--ink);text-transform:none}
+#code{text-transform:uppercase;letter-spacing:.2em;text-align:center}
+.stack2{display:flex;flex-direction:column;gap:10px}
+.or{display:flex;gap:8px}.or>*{flex:1}
+.note{font-size:13px;color:#5d6b62;margin:8px 0 0}
+.credit{margin:14px 0 0;text-align:center;font-weight:700;font-size:14px;color:var(--g)}
+.lang{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
+.lang button{font:inherit;font-weight:800;border:2px solid var(--g);background:#fff;color:var(--g);border-radius:999px;padding:4px 14px;min-height:40px;cursor:pointer}
+.lang button.on{background:var(--g);color:#fff}
+
+/* aula ja tulokset */
+.players{list-style:none;padding:0;margin:8px 0 14px;display:flex;flex-direction:column;gap:6px}
+.players li{background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;display:flex;justify-content:space-between}
+.players small{color:#6a786f;font-weight:600}
+.bigcode{font-size:40px;font-weight:800;letter-spacing:.18em;color:var(--or);text-align:center;margin:2px 0}
+
+/* sokkona oleva etsijä katsoo mustaa ruutua */
+#blind{background:#0b1a12;color:#fff;text-align:center;flex-direction:column}
+#blind .n{font-size:84px;font-weight:800;color:var(--or);line-height:1}
+
+/* ---------- Huoneen valinta ---------- */
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.room{font:inherit;font-weight:700;font-size:13px;line-height:1.1;border:2px solid var(--g);background:#fff;color:var(--g);border-radius:14px;padding:6px 4px;min-height:60px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.room .ic{font-size:24px;line-height:1}
+.room.on{background:var(--g);color:#fff}
+.room:disabled{cursor:default;opacity:.55}
+.room.on:disabled{opacity:1}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
